@@ -102,6 +102,7 @@ input[type="color"]{width:52px;height:38px;border:1px solid var(--line);border-r
 .filerow .nm{font-weight:700;font-size:.9rem;word-break:break-all}
 .filerow .dt{color:var(--muted);font-size:.82rem}.filerow .sp{flex:1}
 .filerow .save{color:var(--ok);font-weight:800;font-size:.86rem}
+.filerow .save.warn{color:var(--coral)}
 .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:10px 0 4px}
 .progress>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .2s;width:0}
 .note{border-radius:11px;padding:12px 15px;font-size:.9rem;margin-top:14px}
@@ -117,6 +118,8 @@ input[type="color"]{width:52px;height:38px;border:1px solid var(--line);border-r
 .compare-wrap{position:relative;display:inline-block;max-width:100%;line-height:0}
 .compare-wrap canvas{max-width:100%;max-height:560px}
 .compare-wrap input[type="range"]{position:absolute;left:0;right:0;bottom:8px;width:calc(100% - 24px);margin:0 12px;accent-color:var(--coral);min-height:36px}
+.cmp-label{position:absolute;top:10px;background:rgba(10,20,14,.72);color:#fff;font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:999px;pointer-events:none;line-height:1.4}
+.cmp-label.before{left:10px}.cmp-label.after{right:10px}
 .preset-row{display:flex;gap:8px;flex-wrap:wrap}
 .preset{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;min-height:38px;font-weight:700;font-size:.88rem;color:var(--muted)}
 .preset[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -176,16 +179,17 @@ badgeFree:'Grátis, sem login',badgePrivate:'A foto não sai do aparelho',badgeF
 searchPh:'Buscar ferramenta…',noResults:'Nenhuma ferramenta encontrada.',back:'Todas as ferramentas',
 footerNote:'BambuFoto — suas fotos são processadas no seu navegador e nunca são enviadas para servidor nenhum.',
 footerFamily:'Família Bambu: ',
-dropTitle:'Arraste as imagens para cá ou toque para escolher',dropSub:'JPG, PNG ou WEBP · você também pode colar com Ctrl+V',
+dropTitle:'Arraste as imagens para cá ou toque para escolher',dropSub:'JPG, PNG, WEBP ou HEIC · você também pode colar com Ctrl+V',
 dropOne:'Arraste a imagem para cá ou toque para escolher',
 download:'Baixar',downloadZip:'Baixar tudo (.zip)',downloadPng:'Baixar PNG',downloadJpg:'Baixar JPG',
 processing:'Processando…',done:'Pronto!',remove:'Remover',addMore:'Adicionar mais',clear:'Limpar',
 errImage:'Não consegui ler essa imagem. Tente um JPG, PNG ou WEBP.',errNone:'Escolha pelo menos uma imagem primeiro.',
 quality:'Qualidade',format:'Formato',keepFormat:'Manter formato',width:'Largura (px)',height:'Altura (px)',
-lockRatio:'Manter proporção',apply:'Aplicar',original:'Original',result:'Resultado',saved:'menor',
+lockRatio:'Manter proporção',apply:'Aplicar',original:'Original',result:'Resultado',saved:'menor',bigger:'maior',
+alreadyOptimized:'Já otimizado — original mantido',before:'Antes',after:'Depois',
 tools:{
 bg:{t:'Remover fundo com IA',d:'Tire o fundo de pessoas, produtos e objetos com inteligência artificial rodando no seu aparelho. Depois troque por transparente, cor, outra imagem ou fundo desfocado.',tag:'IA no navegador'},
-compress:{t:'Comprimir imagens',d:'Reduza o tamanho dos arquivos em lote, com qualidade ajustável e download em ZIP. Sem limite de fotos.'},
+compress:{t:'Comprimir imagens',d:'Reduza o tamanho dos arquivos em lote, com qualidade ajustável, tamanho alvo em KB e download em ZIP. Sem limite de fotos; se não reduzir, mantém o original.'},
 resize:{t:'Redimensionar',d:'Tamanhos prontos para Instagram, YouTube e foto de perfil, ou o tamanho livre que você quiser. Funciona em lote.'},
 crop:{t:'Cortar imagem',d:'Corte com proporções prontas (1:1, 4:5, 16:9, 9:16…) arrastando direto na foto.'},
 convert:{t:'Converter formato',d:'Converta entre JPG, PNG e WEBP em lote e baixe tudo num ZIP.'},
@@ -202,7 +206,14 @@ bgBg:'Novo fundo',bgTransparent:'Transparente',bgColor:'Cor',bgImage:'Outra imag
 bgPickBg:'Escolher imagem de fundo',brush:'Pincel de refinamento',brushErase:'Apagar',brushRestore:'Restaurar',brushOff:'Desligado',
 brushSize:'Tamanho do pincel',compare:'Comparar antes/depois',bgDoneOne:'Fundo removido!',
 bgQueue:'{n} foto(s) na fila. Toque numa miniatura para editar o fundo e o pincel.',
-compressNote:'A compressão acontece no seu aparelho. Qualidade 75–85 costuma reduzir muito sem perder qualidade visível.',
+bgSmallWarn:'Foto pequena ({w}×{h}). Para um recorte melhor, use pelo menos 512 px no lado menor. Ampliamos a foto para a IA, mas o resultado pode ficar fraco.',
+bgWeakWarn:'A IA quase não encontrou o assunto nesta foto, então o recorte pode sair vazio ou incompleto. Tente o modelo Qualidade, uma foto maior (pelo menos 512 px no lado menor), fundo mais contrastante ou recupere partes com o pincel Restaurar.',
+bgRetryQuality:'O modelo rápido não encontrou o assunto. Tentando o modelo Qualidade…',
+bgMarket:'Produto 1200×1200',
+compressNote:'A compressão acontece no seu aparelho e, no mesmo tamanho, o resultado nunca fica maior que o original: se já estiver otimizado, mantemos o arquivo como está. Qualidade 75–85 costuma reduzir muito sem perder qualidade visível. Com tamanho alvo, ajustamos qualidade e dimensões até caber (ex.: 200 KB para formulários e sites).',
+targetKB:'Tamanho alvo (KB, 0 = desligado)',
+totalKept:'Total: {a} → {b}. {n} arquivo(s) já estava(m) otimizado(s) e foi(ram) mantido(s) sem alteração; para reduzir mais, tente o formato JPG ou WEBP.',
+totalLarger:'Total: {a} → {b} ({p}% maior). Isso acontece ao redimensionar PNG; tente JPG ou WEBP para reduzir de verdade.',
 maxDim:'Lado maior máximo (px, 0 = manter)',totalSaved:'Total: {a} → {b} ({p}% menor)',
 resizePreset:'Tamanho pronto',presetCustom:'Livre',presetIgPost:'Instagram post 1080×1080',presetIgPortrait:'Instagram retrato 1080×1350',
 presetIgStory:'Story/Reels 1080×1920',presetYt:'YouTube thumb 1280×720',presetProfile:'Foto de perfil 800×800',
@@ -223,16 +234,17 @@ badgeFree:'Free, no login',badgePrivate:'Photos never leave your device',badgeFu
 searchPh:'Search tools…',noResults:'No tools found.',back:'All tools',
 footerNote:'BambuFoto — your photos are processed in your browser and never uploaded to any server.',
 footerFamily:'Bambu family: ',
-dropTitle:'Drag images here or tap to choose',dropSub:'JPG, PNG or WEBP · you can also paste with Ctrl+V',
+dropTitle:'Drag images here or tap to choose',dropSub:'JPG, PNG, WEBP or HEIC · you can also paste with Ctrl+V',
 dropOne:'Drag the image here or tap to choose',
 download:'Download',downloadZip:'Download all (.zip)',downloadPng:'Download PNG',downloadJpg:'Download JPG',
 processing:'Processing…',done:'Done!',remove:'Remove',addMore:'Add more',clear:'Clear',
 errImage:'Could not read that image. Try a JPG, PNG or WEBP.',errNone:'Choose at least one image first.',
 quality:'Quality',format:'Format',keepFormat:'Keep format',width:'Width (px)',height:'Height (px)',
-lockRatio:'Lock aspect ratio',apply:'Apply',original:'Original',result:'Result',saved:'smaller',
+lockRatio:'Lock aspect ratio',apply:'Apply',original:'Original',result:'Result',saved:'smaller',bigger:'larger',
+alreadyOptimized:'Already optimized — original kept',before:'Before',after:'After',
 tools:{
 bg:{t:'AI background remover',d:'Remove the background from people, products and objects with AI running on your device. Then swap in transparency, a color, another image or a blurred backdrop.',tag:'On-device AI'},
-compress:{t:'Compress images',d:'Shrink file sizes in batch, with adjustable quality and ZIP download. No photo limit.'},
+compress:{t:'Compress images',d:'Shrink file sizes in batch, with adjustable quality, a target size in KB and ZIP download. No photo limit; if it would not shrink, the original is kept.'},
 resize:{t:'Resize',d:'Ready-made sizes for Instagram, YouTube and profile photos, or any custom size. Works in batch.'},
 crop:{t:'Crop image',d:'Crop with ready-made ratios (1:1, 4:5, 16:9, 9:16…) by dragging right on the photo.'},
 convert:{t:'Convert format',d:'Convert between JPG, PNG and WEBP in batch and download everything as a ZIP.'},
@@ -249,7 +261,14 @@ bgBg:'New background',bgTransparent:'Transparent',bgColor:'Color',bgImage:'Anoth
 bgPickBg:'Choose background image',brush:'Refine brush',brushErase:'Erase',brushRestore:'Restore',brushOff:'Off',
 brushSize:'Brush size',compare:'Compare before/after',bgDoneOne:'Background removed!',
 bgQueue:'{n} photo(s) queued. Tap a thumbnail to edit its background and brush.',
-compressNote:'Compression happens on your device. Quality 75–85 usually shrinks a lot with no visible loss.',
+bgSmallWarn:'Small photo ({w}×{h}). For a better cutout, use at least 512 px on the shorter side. We upscale the photo for the AI, but the result may be weak.',
+bgWeakWarn:'The AI barely found the subject in this photo, so the cutout may come out empty or incomplete. Try the Quality model, a larger photo (at least 512 px on the shorter side), a more contrasting background, or recover parts with the Restore brush.',
+bgRetryQuality:'The fast model did not find the subject. Trying the Quality model…',
+bgMarket:'Product 1200×1200',
+compressNote:'Compression happens on your device and at the same dimensions the result is never larger than the original: if a file is already optimized, we keep it as is. Quality 75–85 usually shrinks a lot with no visible loss. With a target size, we adjust quality and dimensions until it fits (e.g. 200 KB for forms and websites).',
+targetKB:'Target size (KB, 0 = off)',
+totalKept:'Total: {a} → {b}. {n} file(s) were already optimized and kept unchanged; to shrink further, try JPG or WEBP format.',
+totalLarger:'Total: {a} → {b} ({p}% larger). This happens when resizing PNGs; try JPG or WEBP to actually shrink.',
 maxDim:'Max longest side (px, 0 = keep)',totalSaved:'Total: {a} → {b} ({p}% smaller)',
 resizePreset:'Ready-made size',presetCustom:'Custom',presetIgPost:'Instagram post 1080×1080',presetIgPortrait:'Instagram portrait 1080×1350',
 presetIgStory:'Story/Reels 1080×1920',presetYt:'YouTube thumbnail 1280×720',presetProfile:'Profile photo 800×800',
@@ -258,7 +277,7 @@ resizeFitNote:'Ready-made sizes center-crop the photo to fill. Custom size never
 cropRatio:'Ratio',cropFree:'Free',cropHint:'Drag the box to move it and the yellow corner to resize.',
 convertTo:'Convert to',convertBg:'Background for transparency (JPG)',
 docSize:'Photo size',doc34:'3×4 cm',doc22:'2×2 cm',docZoom:'Zoom',docHint:'Drag the photo to frame the face and adjust zoom. The sheet is 10×15 cm at 300 dpi, with cut lines.',
-docCopies:'{n} copies on the 10×15 sheet',docSheet:'10×15 sheet',
+docCopies:'{n} copies on the 10×15 sheet',docSheet:'10×15 sheet',print:'Print sheet',
 wmText:'Watermark text',wmPh:'Your name or @handle',wmPos:'Position',wmSize:'Size',wmOpacity:'Opacity',wmColor:'Color',
 wmTile:'Tile across the photo',posBR:'Bottom right',posBL:'Bottom left',posTR:'Top right',posTL:'Top left',posC:'Center',
 adjBright:'Brightness',adjContrast:'Contrast',adjSat:'Saturation',adjHue:'Hue',adjSharp:'Sharpness boost',
@@ -270,16 +289,17 @@ badgeFree:'Gratis, sin registro',badgePrivate:'La foto no sale del dispositivo',
 searchPh:'Buscar herramienta…',noResults:'Ninguna herramienta encontrada.',back:'Todas las herramientas',
 footerNote:'BambuFoto — tus fotos se procesan en tu navegador y nunca se suben a ningún servidor.',
 footerFamily:'Familia Bambu: ',
-dropTitle:'Arrastra las imágenes aquí o toca para elegir',dropSub:'JPG, PNG o WEBP · también puedes pegar con Ctrl+V',
+dropTitle:'Arrastra las imágenes aquí o toca para elegir',dropSub:'JPG, PNG, WEBP o HEIC · también puedes pegar con Ctrl+V',
 dropOne:'Arrastra la imagen aquí o toca para elegir',
 download:'Descargar',downloadZip:'Descargar todo (.zip)',downloadPng:'Descargar PNG',downloadJpg:'Descargar JPG',
 processing:'Procesando…',done:'¡Listo!',remove:'Quitar',addMore:'Agregar más',clear:'Limpiar',
 errImage:'No pude leer esa imagen. Prueba un JPG, PNG o WEBP.',errNone:'Elige al menos una imagen primero.',
 quality:'Calidad',format:'Formato',keepFormat:'Mantener formato',width:'Ancho (px)',height:'Alto (px)',
-lockRatio:'Mantener proporción',apply:'Aplicar',original:'Original',result:'Resultado',saved:'más pequeño',
+lockRatio:'Mantener proporción',apply:'Aplicar',original:'Original',result:'Resultado',saved:'más pequeño',bigger:'más grande',
+alreadyOptimized:'Ya optimizado — original conservado',before:'Antes',after:'Después',
 tools:{
 bg:{t:'Quitar fondo con IA',d:'Quita el fondo de personas, productos y objetos con IA en tu dispositivo. Después cambia por transparente, un color, otra imagen o fondo desenfocado.',tag:'IA en el navegador'},
-compress:{t:'Comprimir imágenes',d:'Reduce el tamaño de los archivos en lote, con calidad ajustable y descarga en ZIP. Sin límite de fotos.'},
+compress:{t:'Comprimir imágenes',d:'Reduce el tamaño de los archivos en lote, con calidad ajustable, tamaño objetivo en KB y descarga en ZIP. Sin límite de fotos; si no reduce, conserva el original.'},
 resize:{t:'Redimensionar',d:'Tamaños listos para Instagram, YouTube y foto de perfil, o el tamaño libre que quieras. Funciona en lote.'},
 crop:{t:'Recortar imagen',d:'Recorta con proporciones listas (1:1, 4:5, 16:9, 9:16…) arrastrando sobre la foto.'},
 convert:{t:'Convertir formato',d:'Convierte entre JPG, PNG y WEBP en lote y descarga todo en un ZIP.'},
@@ -296,7 +316,14 @@ bgBg:'Nuevo fondo',bgTransparent:'Transparente',bgColor:'Color',bgImage:'Otra im
 bgPickBg:'Elegir imagen de fondo',brush:'Pincel de refinamiento',brushErase:'Borrar',brushRestore:'Restaurar',brushOff:'Apagado',
 brushSize:'Tamaño del pincel',compare:'Comparar antes/después',bgDoneOne:'¡Fondo eliminado!',
 bgQueue:'{n} foto(s) en la fila. Toca una miniatura para editar el fondo y el pincel.',
-compressNote:'La compresión ocurre en tu dispositivo. Calidad 75–85 suele reducir mucho sin pérdida visible.',
+bgSmallWarn:'Foto pequeña ({w}×{h}). Para un recorte mejor, usa al menos 512 px en el lado menor. Ampliamos la foto para la IA, pero el resultado puede quedar débil.',
+bgWeakWarn:'La IA casi no encontró el sujeto en esta foto, así que el recorte puede salir vacío o incompleto. Prueba el modelo Calidad, una foto mayor (al menos 512 px en el lado menor), un fondo con más contraste o recupera partes con el pincel Restaurar.',
+bgRetryQuality:'El modelo rápido no encontró el sujeto. Probando el modelo Calidad…',
+bgMarket:'Producto 1200×1200',
+compressNote:'La compresión ocurre en tu dispositivo y, en el mismo tamaño, el resultado nunca queda más grande que el original: si ya está optimizado, conservamos el archivo tal cual. Calidad 75–85 suele reducir mucho sin pérdida visible. Con tamaño objetivo, ajustamos calidad y dimensiones hasta que quepa (ej.: 200 KB para formularios y sitios).',
+targetKB:'Tamaño objetivo (KB, 0 = apagado)',
+totalKept:'Total: {a} → {b}. {n} archivo(s) ya estaba(n) optimizado(s) y se conservó(aron) sin cambios; para reducir más, prueba el formato JPG o WEBP.',
+totalLarger:'Total: {a} → {b} ({p}% más grande). Esto pasa al redimensionar PNG; prueba JPG o WEBP para reducir de verdad.',
 maxDim:'Lado mayor máximo (px, 0 = mantener)',totalSaved:'Total: {a} → {b} ({p}% más pequeño)',
 resizePreset:'Tamaño listo',presetCustom:'Libre',presetIgPost:'Instagram post 1080×1080',presetIgPortrait:'Instagram retrato 1080×1350',
 presetIgStory:'Story/Reels 1080×1920',presetYt:'Miniatura de YouTube 1280×720',presetProfile:'Foto de perfil 800×800',
@@ -427,7 +454,7 @@ function makeDropzone(multiple,onFiles,oneLabel){
   dz.setAttribute('role','button');dz.setAttribute('tabindex','0');
   dz.innerHTML='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>'+
     '<strong>'+esc(oneLabel?t('dropOne'):t('dropTitle'))+'</strong><small>'+esc(t('dropSub'))+'</small>';
-  var input=el('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif,image/bmp';
+  var input=el('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif,image/bmp,image/heic,image/heif';
   if(multiple)input.multiple=true;input.className='hidden';
   dz.appendChild(input);
   dz.addEventListener('click',function(){input.click();});
@@ -509,8 +536,12 @@ function batchScaffold(panel,opts){
       var saveHtml='';
       if(it.result){
         detail+=' → '+it.result.w+'×'+it.result.h+' · '+fmtBytes(it.result.blob.size);
-        if(it.result.blob.size<it.file.size)
-          saveHtml='<span class="save">−'+Math.round((1-it.result.blob.size/it.file.size)*100)+'%</span>';
+        if(it.result.kept)
+          saveHtml='<span class="save">'+esc(t('alreadyOptimized'))+'</span>';
+        else if(it.result.blob.size<it.file.size)
+          saveHtml='<span class="save">−'+Math.round((1-it.result.blob.size/it.file.size)*100)+'% '+esc(t('saved'))+'</span>';
+        else if(it.result.blob.size>it.file.size)
+          saveHtml='<span class="save warn">+'+Math.round((it.result.blob.size/it.file.size-1)*100)+'% '+esc(t('bigger'))+'</span>';
       }
       row.innerHTML='<img alt="" src="'+it.thumb+'"><span><span class="nm">'+esc(it.file.name)+'</span><br><span class="dt">'+detail+'</span></span>'+saveHtml+'<span class="sp"></span>';
       if(it.result){
@@ -548,11 +579,25 @@ function batchScaffold(panel,opts){
   render();
   return{items:items,controls:controls,status:status,render:render,run:run,runBtn:runBtn};
 }
+function drawScaled(ctx,src,sw,sh,dw,dh){
+  /* stepwise resampling: much cleaner than one big jump, up or down */
+  var cur=src,cw=sw,ch=sh,guard=0;
+  while(guard++<8&&((cw>dw*2&&dw>0)||(ch>dh*2&&dh>0)||(cw*2<dw)||(ch*2<dh))){
+    var nw=cw>dw?Math.max(dw,Math.round(cw/2)):Math.min(dw,cw*2);
+    var nh=ch>dh?Math.max(dh,Math.round(ch/2)):Math.min(dh,ch*2);
+    if(nw===cw&&nh===ch)break;
+    var step=makeCanvas(nw,nh),sctx=step.getContext('2d');
+    sctx.imageSmoothingEnabled=true;sctx.imageSmoothingQuality='high';
+    sctx.drawImage(cur,0,0,nw,nh);
+    cur=step;cw=nw;ch=nh;
+  }
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(cur,0,0,dw,dh);
+}
 function scaledCanvas(dec,maxDim){
   var scale=maxDim>0?Math.min(1,maxDim/Math.max(dec.w,dec.h)):1;
   var c=makeCanvas(dec.w*scale,dec.h*scale);
-  var ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
-  ctx.drawImage(dec.src,0,0,c.width,c.height);
+  drawScaled(c.getContext('2d'),dec.src,dec.w,dec.h,c.width,c.height);
   return c;
 }
 var EXT={ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
@@ -563,23 +608,60 @@ function typeOf(file){
 }
 /* ---------- compress ---------- */
 BUILDERS.compress=function(panel){
-  var quality=80,format='keep',maxDim=0;
+  var quality=80,format='keep',maxDim=0,targetKB=0;
+  async function encode(c,type,q){
+    if(type==='image/jpeg'){
+      var bg=makeCanvas(c.width,c.height),bctx=bg.getContext('2d');
+      bctx.fillStyle='#fff';bctx.fillRect(0,0,bg.width,bg.height);bctx.drawImage(c,0,0);c=bg;
+    }
+    return{blob:await canvasBlob(c,type,q/100),canvas:c};
+  }
+  async function encodeToTarget(c,type,targetBytes){
+    var cur=c,best=null;
+    for(var shrink=0;shrink<5;shrink++){
+      var lo=5,hi=95;
+      for(var i=0;i<7&&lo<=hi;i++){
+        var q=Math.round((lo+hi)/2);
+        var enc=await encode(cur,type,q);
+        if(enc.blob.size<=targetBytes){best=enc;lo=q+1;}else hi=q-1;
+      }
+      if(best)return best;
+      var nw=Math.max(16,Math.round(cur.width*0.8)),nh=Math.max(16,Math.round(cur.height*0.8));
+      if(nw===cur.width&&nh===cur.height)break;
+      var next=makeCanvas(nw,nh);
+      drawScaled(next.getContext('2d'),cur,cur.width,cur.height,nw,nh);
+      cur=next;
+    }
+    return encode(cur,type,5);
+  }
   var api=batchScaffold(panel,{zipName:'bambufoto-comprimidas.zip',
     process:async function(it){
       var type=format==='keep'?typeOf(it.file):format;
+      if(targetKB>0&&format==='keep'&&type==='image/png')type='image/webp';
       var c=scaledCanvas(it.dec,maxDim);
-      if(type==='image/jpeg'){var bg=makeCanvas(c.width,c.height);var bctx=bg.getContext('2d');
-        bctx.fillStyle='#fff';bctx.fillRect(0,0,bg.width,bg.height);bctx.drawImage(c,0,0);c=bg;}
-      var blob=await canvasBlob(c,type,quality/100);
-      return{blob:blob,name:baseName(it.file.name)+'-bambufoto.'+EXT[type],w:c.width,h:c.height};
+      var enc=targetKB>0?await encodeToTarget(c,type,targetKB*1024)
+                        :await encode(c,type,quality);
+      var blob=enc.blob,out=enc.canvas;
+      var outType=EXT[blob.type]?blob.type:type;
+      /* never hand back a bigger file at the same dimensions:
+         the original was already optimized, keep it untouched */
+      if(blob.size>=it.file.size&&out.width===it.dec.w&&out.height===it.dec.h){
+        return{blob:it.file,name:it.file.name,w:it.dec.w,h:it.dec.h,kept:true};
+      }
+      return{blob:blob,name:baseName(it.file.name)+'-bambufoto.'+EXT[outType],w:out.width,h:out.height};
     },
     onRender:function(items,status){
       var done=items.filter(function(i){return i.result;});
-      if(done.length){
-        var a=done.reduce(function(s,i){return s+i.file.size;},0);
-        var b=done.reduce(function(s,i){return s+i.result.blob.size;},0);
-        status.textContent=tf('totalSaved',{a:fmtBytes(a),b:fmtBytes(b),p:Math.max(0,Math.round((1-b/a)*100))});
-      }
+      if(!done.length)return;
+      var a=done.reduce(function(sum,i){return sum+i.file.size;},0);
+      var b=done.reduce(function(sum,i){return sum+i.result.blob.size;},0);
+      var kept=done.filter(function(i){return i.result.kept;}).length;
+      if(kept>0) /* kept files present: explain, never fake a % */
+        status.textContent=tf('totalKept',{a:fmtBytes(a),b:fmtBytes(b),n:kept});
+      else if(b<a)
+        status.textContent=tf('totalSaved',{a:fmtBytes(a),b:fmtBytes(b),p:Math.round((1-b/a)*100)});
+      else
+        status.textContent=tf('totalLarger',{a:fmtBytes(a),b:fmtBytes(b),p:Math.round((b/a-1)*100)});
     }});
   api.controls.appendChild(rangeField(t('quality'),10,100,80,'',function(v){quality=v;}));
   var fmtSel=el('select');
@@ -589,6 +671,9 @@ BUILDERS.compress=function(panel){
   var md=el('input');md.type='number';md.min=0;md.value=0;md.style.width='110px';
   md.addEventListener('change',function(){maxDim=Math.max(0,+md.value||0);});
   api.controls.appendChild(field(t('maxDim'),md));
+  var tk=el('input');tk.type='number';tk.min=0;tk.value=0;tk.style.width='110px';
+  tk.addEventListener('change',function(){targetKB=Math.max(0,+tk.value||0);});
+  api.controls.appendChild(field(t('targetKB'),tk));
   panel.insertBefore(noteBox('info',t('compressNote')),panel.children[1]);
 };
 /* ---------- convert ---------- */
@@ -1078,8 +1163,8 @@ async function runSegmentation(kind,dec,onProgress){
     if(mh>1024){mw=Math.round(mw*1024/mh/32)*32;mh=1024;}
   }
   var c=makeCanvas(mw,mh);var ctx=c.getContext('2d');
-  ctx.imageSmoothingQuality='high';
-  ctx.drawImage(dec.src,0,0,mw,mh);
+  /* stepwise upscale so small photos reach the model clean, not mushy */
+  drawScaled(ctx,dec.src,dec.w,dec.h,mw,mh);
   var px=ctx.getImageData(0,0,mw,mh).data;
   var input=new Float32Array(3*mw*mh),plane=mw*mh;
   for(var i=0;i<plane;i++){
@@ -1092,17 +1177,30 @@ async function runSegmentation(kind,dec,onProgress){
   var mask=out[session.outputNames[0]];
   var data=mask.data,dims=mask.dims;
   var ow=dims[dims.length-1],oh=dims[dims.length-2];
-  var max=0;for(var j=0;j<data.length;j+=97)if(data[j]>max)max=data[j];
+  var max=0;for(var j=0;j<data.length;j++)if(data[j]>max)max=data[j];
+  var logits=max>1.01;
+  /* first pass: how strong is the matte, really? */
+  var peak=0,above=0,total=ow*oh;
+  for(var a=0;a<total;a++){
+    var av=data[a];if(logits)av=1/(1+Math.exp(-av));
+    if(av>peak)peak=av;if(av>0.5)above++;
+  }
+  /* a weak-but-present matte (small or low-contrast photo) gets its
+     alpha stretched back to full strength instead of a ghost cutout */
+  var gain=(peak>0.12&&peak<0.85)?Math.min(2.4,0.98/peak):1;
   var mc=makeCanvas(ow,oh);var mctx=mc.getContext('2d');
   var img=mctx.createImageData(ow,oh);
-  for(var k=0;k<ow*oh;k++){
+  var aboveAfter=0;
+  for(var k=0;k<total;k++){
     var v=data[k];
-    if(max>1.01)v=1/(1+Math.exp(-v)); /* logits -> sigmoid */
-    v=Math.max(0,Math.min(1,v));
+    if(logits)v=1/(1+Math.exp(-v)); /* logits -> sigmoid */
+    v=Math.max(0,Math.min(1,v*gain));
+    if(v>0.5)aboveAfter++;
     img.data[k*4]=255;img.data[k*4+1]=255;img.data[k*4+2]=255;
     img.data[k*4+3]=Math.round(v*255);
   }
   mctx.putImageData(img,0,0);
+  mc._stats={peak:peak,frac:aboveAfter/total,gain:gain};
   return mc;
 }
 function applyMask(dec,maskCanvas){
@@ -1116,7 +1214,7 @@ function applyMask(dec,maskCanvas){
 BUILDERS.bg=function(panel){
   var items=[],selected=-1,modelKind='fast';
   var bgMode='transparent',bgColor='#ffffff',bgImageDec=null;
-  var brushMode='off',brushSize=40,compareVal=100;
+  var brushMode='off',brushSize=40,compareVal=50;
   var dz=makeDropzone(true,async function(files){
     for(var i=0;i<files.length;i++){
       try{
@@ -1142,6 +1240,7 @@ BUILDERS.bg=function(panel){
   progressWrap.appendChild(progress);progressWrap.appendChild(progressLabel);
   panel.appendChild(progressWrap);
   var errBox=el('div');panel.appendChild(errBox);
+  var warnBox=el('div');panel.appendChild(warnBox);
   var status=el('p','status-line');panel.appendChild(status);
   var thumbs=el('div','thumbs');panel.appendChild(thumbs);
   var editor=el('div','hidden');panel.appendChild(editor);
@@ -1150,14 +1249,18 @@ BUILDERS.bg=function(panel){
   var prevBox=el('div','preview-box checker');
   var prev=el('canvas');prev.style.touchAction='none';
   cmpWrap.appendChild(prev);
-  var cmpSlider=el('input');cmpSlider.type='range';cmpSlider.min=0;cmpSlider.max=100;cmpSlider.value=100;
+  var lblBefore=el('span','cmp-label before',esc(t('before')));
+  var lblAfter=el('span','cmp-label after',esc(t('after')));
+  cmpWrap.appendChild(lblBefore);cmpWrap.appendChild(lblAfter);
+  var cmpSlider=el('input');cmpSlider.type='range';cmpSlider.min=0;cmpSlider.max=100;cmpSlider.value=50;
   cmpSlider.setAttribute('aria-label',t('compare'));
   cmpWrap.appendChild(cmpSlider);
   prevBox.appendChild(cmpWrap);editor.appendChild(prevBox);
   var edControls=el('div','controls');editor.appendChild(edControls);
   var bgSeg=segControl([
     {label:t('bgTransparent'),value:'transparent'},{label:t('bgColor'),value:'color'},
-    {label:t('bgImage'),value:'image'},{label:t('bgBlur'),value:'blur'}],
+    {label:t('bgImage'),value:'image'},{label:t('bgBlur'),value:'blur'},
+    {label:t('bgMarket'),value:'market'}],
     bgMode,function(v){bgMode=v;renderPreview();});
   edControls.appendChild(field(t('bgBg'),bgSeg));
   var swWrap=el('div','swatches');
@@ -1200,6 +1303,19 @@ BUILDERS.bg=function(panel){
   btnRow.appendChild(dlPng);btnRow.appendChild(dlJpg);btnRow.appendChild(dlZip);
   function current(){return selected>=0?items[selected]:null;}
   function composite(item){
+    if(bgMode==='market'){
+      var mc=makeCanvas(1200,1200),mctx=mc.getContext('2d');
+      mctx.fillStyle='#ffffff';mctx.fillRect(0,0,1200,1200);
+      var src=item.cutout||item.dec.src;
+      var fit=Math.min(1056/item.dec.w,1056/item.dec.h);
+      var dw=Math.round(item.dec.w*fit),dh=Math.round(item.dec.h*fit);
+      mctx.save();
+      mctx.shadowColor='rgba(0,0,0,.28)';mctx.shadowBlur=36;mctx.shadowOffsetY=18;
+      mctx.imageSmoothingQuality='high';
+      mctx.drawImage(src,(1200-dw)/2,(1200-dh)/2,dw,dh);
+      mctx.restore();
+      return mc;
+    }
     var c=makeCanvas(item.dec.w,item.dec.h);var ctx=c.getContext('2d');
     if(bgMode==='color'){ctx.fillStyle=bgColor;ctx.fillRect(0,0,c.width,c.height);}
     else if(bgMode==='image'&&bgImageDec){
@@ -1220,13 +1336,25 @@ BUILDERS.bg=function(panel){
     var full=composite(item);
     var scale=Math.min(1,900/full.width);
     prev.width=Math.round(full.width*scale);prev.height=Math.round(full.height*scale);
+    /* a 150px photo must not render as a 150px postage stamp:
+       display small previews enlarged (download keeps original size) */
+    if(prev.width<640){
+      var disp=Math.min(640/prev.width,560/prev.height,4.5);
+      if(disp>1){prev.style.width=Math.round(prev.width*disp)+'px';
+        prev.style.height=Math.round(prev.height*disp)+'px';}
+      else{prev.style.width='';prev.style.height='';}
+    }else{prev.style.width='';prev.style.height='';}
     var ctx=prev.getContext('2d');
     ctx.drawImage(full,0,0,prev.width,prev.height);
-    if(compareVal<100){
-      var cutW=prev.width*compareVal/100;
+    var eff=brushMode==='off'?compareVal:0;
+    lblBefore.style.display=(eff>4&&bgMode!=='market')?'':'none';
+    lblAfter.style.display=(eff<96&&bgMode!=='market')?'':'none';
+    if(eff>0&&bgMode!=='market'){
+      var cutW=prev.width*eff/100;
       ctx.save();ctx.beginPath();ctx.rect(0,0,cutW,prev.height);ctx.clip();
-      ctx.drawImage(item.dec.src,0,0,prev.width,prev.height);ctx.restore();
-      ctx.fillStyle='#e4572e';ctx.fillRect(cutW-1.5,0,3,prev.height);
+      drawScaled(ctx,item.dec.src,item.dec.w,item.dec.h,prev.width,prev.height);
+      ctx.restore();
+      if(eff<100){ctx.fillStyle='#e4572e';ctx.fillRect(cutW-1.5,0,3,prev.height);}
     }
     prevBox.classList.toggle('checker',bgMode==='transparent');
   }
@@ -1249,24 +1377,43 @@ BUILDERS.bg=function(panel){
     editor.classList.toggle('hidden',!item);
     runBtn.disabled=!items.length;
     if(items.length)status.textContent=tf('bgQueue',{n:items.length});
+    warnBox.innerHTML='';
+    if(item&&item.weak)warnBox.appendChild(noteBox('warn',t('bgWeakWarn')));
+    else if(item&&Math.min(item.dec.w,item.dec.h)<512)
+      warnBox.appendChild(noteBox('warn',tf('bgSmallWarn',{w:item.dec.w,h:item.dec.h})));
     if(item)renderPreview();
   }
   runBtn.addEventListener('click',async function(){
     if(!items.length){status.textContent=t('errNone');return;}
-    errBox.innerHTML='';runBtn.disabled=true;
+    errBox.innerHTML='';runBtn.disabled=true;var anyWeak=false;
     progressWrap.classList.remove('hidden');bar.style.width='0%';
     progressLabel.textContent=sessionCache[modelKind]?t('bgStarting'):t('bgLoadingModel');
     try{
       for(var i=0;i<items.length;i++){
         status.textContent=t('bgRunning')+' '+(i+1)+'/'+items.length;
-        var mask=await runSegmentation(modelKind,items[i].dec,function(frac,got,total){
+        var onProg=function(frac,got,total){
           bar.style.width=Math.round(frac*100)+'%';
           progressLabel.textContent=t('bgLoadingModel')+' '+fmtBytes(got)+' / '+fmtBytes(total);
-        });
+        };
+        var mask=await runSegmentation(modelKind,items[i].dec,onProg);
+        var st=mask._stats||{peak:1,frac:0.5};
+        var weak=st.frac<0.01||st.frac>0.985||st.peak<0.12;
+        if(weak&&modelKind==='fast'){
+          /* fast model missed the subject: rescue with the quality model
+             instead of handing back an empty cutout */
+          status.textContent=t('bgRetryQuality');
+          try{
+            var mask2=await runSegmentation('quality',items[i].dec,onProg);
+            var st2=mask2._stats||{peak:0,frac:0};
+            if(st2.frac>=0.01&&st2.frac<=0.985){mask=mask2;st=st2;weak=false;}
+          }catch(e2){/* keep fast result + warning below */}
+        }
+        items[i].weak=weak;
+        if(weak)anyWeak=true;
         items[i].cutout=applyMask(items[i].dec,mask);
         selected=i;renderAll();
       }
-      status.textContent=t('bgDoneOne');
+      status.textContent=anyWeak?t('bgWeakWarn'):t('bgDoneOne');
     }catch(e){
       var msg=e&&e.message==='net'?t('bgErrNet'):t('bgErr');
       errBox.appendChild(noteBox('err',msg));
@@ -1274,11 +1421,13 @@ BUILDERS.bg=function(panel){
     }
     progressWrap.classList.add('hidden');
     runBtn.disabled=false;renderAll();
+    if(items.some(function(i){return i.cutout;}))
+      status.textContent=anyWeak?t('bgWeakWarn'):t('bgDoneOne');
   });
   /* brush */
   var brushing=false;
   function brushAt(e){
-    var item=current();if(!item||!item.cutout||brushMode==='off')return;
+    var item=current();if(!item||!item.cutout||brushMode==='off'||bgMode==='market')return;
     var r=prev.getBoundingClientRect();
     var x=(e.clientX-r.left)/r.width*item.dec.w;
     var y=(e.clientY-r.top)/r.height*item.dec.h;
