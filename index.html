@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="google-adsense-account" content="ca-pub-5726177251340565">
 <meta name="description" content="BambuFoto — free image tools that run entirely in your browser: AI background removal, batch compression, resize, crop, format conversion, ID photos, watermark and more. No login, no watermark, full resolution.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2245%22%20height%3D%2245%22%20rx%3D%2212%22%20fill%3D%22%230b4f35%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%226%22%20height%3D%2234%22%20rx%3D%223%22%20fill%3D%22%237ee2a8%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2217.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%230b4f35%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2228.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%230b4f35%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2224%22%20r%3D%2211%22%2F%3E%3Cpath%20d%3D%22M30%2013v7M39.5%2018.5l-6%203.5M39.5%2029.5l-6-3.5M30%2035v-7M20.5%2029.5l6-3.5M20.5%2018.5l6%203.5%22%20stroke%3D%22%23ffb03a%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>BambuFoto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3XKNFJ2JWL"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3XKNFJ2JWL');</script>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5726177251340565" crossorigin="anonymous"></script>
 <style>
 :root{color-scheme:light dark;
 --bg:#eef3ec;--surface:#fff;--surface2:#e3ecdf;--ink:#152219;--muted:#5b6f60;--line:#d3dfd0;
@@ -30,6 +36,10 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .header-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;background:none;border:0;padding:4px 0;color:var(--ink)}
 .brand .foto{color:var(--coral)}.brand svg{flex:none}.header-spacer{flex:1}
+.fam-badge{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.85rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;min-height:36px;white-space:nowrap}
+.fam-badge:hover{color:var(--accent);border-color:var(--accent)}
+.fam-badge svg{color:var(--accent);flex:none}
+@media (max-width:600px){.header-in{padding:10px 14px;gap:9px}.fam-badge{padding:7px 10px}.fam-badge span{display:none}.lang-switch button{padding:7px 10px}}
 .lang-switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .lang-switch button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:.85rem;font-weight:700;color:var(--muted)}
 .lang-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -56,9 +66,17 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .card .tag{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--coral);border:1px solid color-mix(in srgb,var(--coral) 45%,transparent);border-radius:999px;padding:2px 9px}
 @media (max-width:560px){.card.hero-card{grid-column:span 1}}
 .empty-msg{text-align:center;color:var(--muted);padding:30px 0 50px}
-footer{border-top:1px solid var(--line);margin-top:26px;padding:22px 0 40px;color:var(--muted);font-size:.86rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
-footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:4px 0;display:inline-block}
+.ad-slot{margin:30px auto 4px;max-width:728px;min-height:0;text-align:center}
+.ad-slot ins{display:block}
+.ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 42px;color:var(--muted);font-size:.9rem}
+footer .fam-note{margin:0 0 18px;max-width:720px}
+footer .fam-title{font-weight:800;color:var(--ink);margin:0 0 10px;display:flex;align-items:center;gap:8px;font-size:.98rem}
+footer .fam-title svg{color:var(--accent);flex:none}
+nav.fam{display:flex;flex-wrap:wrap;gap:8px 10px}
+nav.fam a{color:var(--muted);text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;min-height:36px;display:inline-flex;align-items:center}
+nav.fam a:hover{color:var(--accent);border-color:var(--accent)}
+nav.fam a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tool-view{padding:22px 0 56px}
 .back-btn{display:inline-flex;align-items:center;gap:7px;background:none;border:0;color:var(--accent);font-weight:700;padding:8px 4px;min-height:40px}
 .tool-head h2{margin:2px 0 4px;font-size:1.55rem;font-weight:800}
@@ -124,20 +142,16 @@ input[type="color"]{width:52px;height:38px;border:1px solid var(--line);border-r
 .preset{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;min-height:38px;font-weight:700;font-size:.88rem;color:var(--muted)}
 .preset[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{header,footer,.back-btn,.tool-head,.controls,.btn-row,.dropzone,.note,.status-line,.thumbs{display:none!important}
+@media print{header,footer,.ad-slot,.back-btn,.tool-head,.controls,.btn-row,.dropzone,.note,.status-line,.thumbs{display:none!important}
 body{background:#fff}.panel{border:0;box-shadow:none;padding:0}}
 </style>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3XKNFJ2JWL"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3XKNFJ2JWL');</script>
-<!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5726177251340565" crossorigin="anonymous"></script>
 </head>
 <body>
 <header><div class="header-in">
 <button class="brand" id="brandBtn" aria-label="BambuFoto">
 <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#0b4f35"/><rect x="7" y="7" width="6" height="34" rx="3" fill="#7ee2a8"/><rect x="7" y="17.5" width="6" height="2.4" fill="#0b4f35"/><rect x="7" y="28.5" width="6" height="2.4" fill="#0b4f35"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="30" cy="24" r="11"/><path d="M30 13v7M39.5 18.5l-6 3.5M39.5 29.5l-6-3.5M30 35v-7M20.5 29.5l6-3.5M20.5 18.5l6 3.5" stroke="#ffb03a"/></g></svg>
 <span>Bambu<span class="foto">Foto</span></span></button>
+<a class="fam-badge" href="https://mariobignami.github.io/" target="_blank" rel="noopener" aria-label="Família Bambu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5 9.5 3 6 3c0 3.5 2 5.5 6 5z"/><path d="M12 13c0-3 2.5-5 6-5 0 3.5-2 5.5-6 5z"/></svg><span data-i18n="footerFamily">Família Bambu</span></a>
 <div class="header-spacer"></div>
 <div class="lang-switch" role="group" aria-label="Language">
 <button data-lang="pt" aria-pressed="true">PT</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="es" aria-pressed="false">ES</button>
@@ -164,15 +178,15 @@ body{background:#fff}.panel{border:0;box-shadow:none;padding:0}}
 <div class="tool-head"><h2 id="toolTitle"></h2><p id="toolDesc"></p></div>
 <div class="panel" id="toolPanel"></div>
 </section>
+<div class="ad-slot" id="adSlot">
+<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5726177251340565" data-ad-format="auto" data-full-width-responsive="true"></ins>
+</div>
 </main>
+<script>(function(){try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}})();</script>
 <footer><div class="wrap">
-<span data-i18n="footerNote"></span>
-<span><span data-i18n="footerFamily"></span>
-<a href="https://mariobignami.github.io/bambupdf/">BambuPDF</a> ·
-<a href="https://mariobignami.github.io/bambu-dev/">BambuDev</a> ·
-<a href="https://mariobignami.github.io/bambu-calc/">BambuCalc</a> ·
-<a href="https://mariobignami.github.io/bambu-qr/">BambuQR</a> ·
-<a href="https://mariobignami.github.io/bambu-curriculo/">BambuCurrículo</a></span>
+<p class="fam-note" data-i18n="footerNote"></p>
+<p class="fam-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5 9.5 3 6 3c0 3.5 2 5.5 6 5z"/><path d="M12 13c0-3 2.5-5 6-5 0 3.5-2 5.5-6 5z"/></svg><span data-i18n="footerFamily">Família Bambu</span></p>
+<nav class="fam" aria-label="Bambu"><a href="https://mariobignami.github.io/" target="_blank" rel="noopener"><span data-i18n="portal">Portal</span></a><a href="https://mariobignami.github.io/bambupdf/" target="_blank" rel="noopener">BambuPDF</a><a href="https://mariobignami.github.io/bambu-video/" target="_blank" rel="noopener">BambuVídeo</a><a href="https://mariobignami.github.io/bambu-audio/" target="_blank" rel="noopener">BambuÁudio</a><a href="https://mariobignami.github.io/bambu-foto/" target="_blank" rel="noopener" aria-current="page">BambuFoto</a><a href="https://mariobignami.github.io/bambu-qr/" target="_blank" rel="noopener">BambuQR</a><a href="https://mariobignami.github.io/bambu-curriculo/" target="_blank" rel="noopener">BambuCurrículo</a><a href="https://mariobignami.github.io/bambu-calc/" target="_blank" rel="noopener">BambuCalc</a><a href="https://mariobignami.github.io/bambu-dev/" target="_blank" rel="noopener">BambuDev</a><a href="https://mariobignami.github.io/bambu-negocio/" target="_blank" rel="noopener">BambuNegócio</a><a href="https://mariobignami.github.io/bambu-texto/" target="_blank" rel="noopener">BambuTexto</a><a href="https://mariobignami.github.io/bambu-moeda/" target="_blank" rel="noopener">BambuMoeda</a><a href="https://mariobignami.github.io/fipefacil/" target="_blank" rel="noopener">FipeFácil</a></nav>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -183,7 +197,7 @@ heroSub:'Remova o fundo com IA, comprima, redimensione, corte e converta suas im
 badgeFree:'Grátis, sem login',badgePrivate:'A foto não sai do aparelho',badgeFull:'Resolução cheia',badgeBatch:'Em lote',
 searchPh:'Buscar ferramenta…',noResults:'Nenhuma ferramenta encontrada.',back:'Todas as ferramentas',
 footerNote:'BambuFoto — suas fotos são processadas no seu navegador e nunca são enviadas para servidor nenhum.',
-footerFamily:'Família Bambu: ',
+footerFamily:'Família Bambu',portal:'Portal',
 dropTitle:'Arraste as imagens para cá ou toque para escolher',dropSub:'JPG, PNG, WEBP ou HEIC · você também pode colar com Ctrl+V',
 dropOne:'Arraste a imagem para cá ou toque para escolher',
 download:'Baixar',downloadZip:'Baixar tudo (.zip)',downloadPng:'Baixar PNG',downloadJpg:'Baixar JPG',
@@ -238,7 +252,7 @@ heroSub:'Remove backgrounds with AI, compress, resize, crop and convert your ima
 badgeFree:'Free, no login',badgePrivate:'Photos never leave your device',badgeFull:'Full resolution',badgeBatch:'Batch mode',
 searchPh:'Search tools…',noResults:'No tools found.',back:'All tools',
 footerNote:'BambuFoto — your photos are processed in your browser and never uploaded to any server.',
-footerFamily:'Bambu family: ',
+footerFamily:'Bambu family',portal:'Portal',
 dropTitle:'Drag images here or tap to choose',dropSub:'JPG, PNG, WEBP or HEIC · you can also paste with Ctrl+V',
 dropOne:'Drag the image here or tap to choose',
 download:'Download',downloadZip:'Download all (.zip)',downloadPng:'Download PNG',downloadJpg:'Download JPG',
@@ -293,7 +307,7 @@ heroSub:'Quita el fondo con IA, comprime, redimensiona, recorta y convierte tus 
 badgeFree:'Gratis, sin registro',badgePrivate:'La foto no sale del dispositivo',badgeFull:'Resolución completa',badgeBatch:'En lote',
 searchPh:'Buscar herramienta…',noResults:'Ninguna herramienta encontrada.',back:'Todas las herramientas',
 footerNote:'BambuFoto — tus fotos se procesan en tu navegador y nunca se suben a ningún servidor.',
-footerFamily:'Familia Bambu: ',
+footerFamily:'Familia Bambu',portal:'Portal',
 dropTitle:'Arrastra las imágenes aquí o toca para elegir',dropSub:'JPG, PNG, WEBP o HEIC · también puedes pegar con Ctrl+V',
 dropOne:'Arrastra la imagen aquí o toca para elegir',
 download:'Descargar',downloadZip:'Descargar todo (.zip)',downloadPng:'Descargar PNG',downloadJpg:'Descargar JPG',
