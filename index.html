@@ -56,7 +56,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .search-row input{width:100%;padding:13px 16px 13px 44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:1rem;box-shadow:var(--shadow);outline:none;min-height:48px}
 .search-row input:focus{border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:30px 0 20px}
-.card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s;text-decoration:none;color:inherit}
 .card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .card .ic{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
 .card.hero-card{grid-column:span 2;background:linear-gradient(120deg,var(--accent-soft),var(--surface) 70%)}
@@ -257,6 +257,7 @@ body{background:#fff}.panel{border:0;box-shadow:none;padding:0}}
 </div>
 </main>
 <script>(function(){try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}})();</script>
+<!-- bambu:seo-tool -->
 <footer><div class="wrap">
 <p class="fam-note" data-i18n="footerNote"></p>
 <p class="fam-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 22V8"/><path d="M12 8C12 5 9.5 3 6 3c0 3.5 2 5.5 6 5z"/><path d="M12 13c0-3 2.5-5 6-5 0 3.5-2 5.5-6 5z"/></svg><span data-i18n="footerFamily">Família Bambu</span></p>
@@ -505,10 +506,10 @@ function renderHome(){
     var info=t('tools')[id];
     if(q&&(info.t+' '+info.d).toLowerCase().indexOf(q)<0)return;
     shown++;
-    var card=el('button','card'+(id==='bg'?' hero-card':''));
+    var card=el('a','card'+(id==='bg'?' hero-card':'')); card.href='/foto/'+BAMBU_TOOL_SLUGS[id]+'/';
     card.innerHTML='<span class="ic">'+icon(id)+'</span>'+(info.tag?'<span class="tag">'+esc(info.tag)+'</span>':'')+
       '<h2>'+esc(info.t)+'</h2><p>'+esc(info.d)+'</p>';
-    card.addEventListener('click',function(){openTool(id);});
+    card.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); openTool(id); bambuPushTool(id);});
     grid.appendChild(card);
   });
   $('#emptyMsg').classList.toggle('hidden',shown>0);
@@ -531,8 +532,8 @@ function goHome(){
   $('#homeView').classList.remove('hidden');
   renderHome();window.scrollTo(0,0);
 }
-$('#backBtn').addEventListener('click',goHome);
-$('#brandBtn').addEventListener('click',goHome);
+$('#backBtn').addEventListener('click',function(){goHome(); bambuPushHome();});
+$('#brandBtn').addEventListener('click',function(){goHome(); bambuPushHome();});
 $('#searchInput').addEventListener('input',renderHome);
 document.querySelectorAll('.lang-switch button').forEach(function(b){
   b.addEventListener('click',function(){
@@ -1571,9 +1572,40 @@ BUILDERS.bg=function(panel){
   });
   renderAll();
 };
+/* ---------- páginas por ferramenta (Portal Bambu) ---------- */
+var BAMBU_TOOL_SLUGS={"bg":"remover-fundo-de-foto","compress":"comprimir-imagem","resize":"redimensionar-imagem","crop":"recortar-imagem","convert":"converter-imagem","doc":"foto-3x4","watermark":"marca-dagua-em-foto","adjust":"ajustar-foto","rotate":"girar-imagem"};
+var BAMBU_SLUG_TOOLS={}; Object.keys(BAMBU_TOOL_SLUGS).forEach(function(k){BAMBU_SLUG_TOOLS[BAMBU_TOOL_SLUGS[k]]=k;});
+var BAMBU_HOME_TITLE=document.title;
+function bambuToolFromUrl(){
+  if(window.__BAMBU_INITIAL_TOOL__&&BAMBU_TOOL_SLUGS[window.__BAMBU_INITIAL_TOOL__])return window.__BAMBU_INITIAL_TOOL__;
+  var m=location.pathname.match(/\/foto\/([^\/]+)\/?$/);
+  return m&&BAMBU_SLUG_TOOLS[m[1]]?BAMBU_SLUG_TOOLS[m[1]]:null;
+}
+function bambuToolTitle(id){
+  return t('tools')[id].t+" online grátis | BambuFoto";
+}
+function bambuPushTool(id){
+  var slug=BAMBU_TOOL_SLUGS[id]; if(!slug)return;
+  if(location.pathname!==("/foto/"+slug+"/"))history.pushState({bambuTool:id},"","/foto/"+slug+"/"+location.search);
+  document.title=bambuToolTitle(id);
+}
+function bambuPushHome(){
+  if(location.pathname!=="/foto/")history.pushState({bambuTool:null},"","/foto/"+location.search);
+  document.title=BAMBU_HOME_TITLE;
+}
+function bambuOpenTool(id){
+  if(id)openTool(id); else goHome();
+}
+window.addEventListener("popstate",function(e){
+  var id=(e.state&&e.state.bambuTool)||bambuToolFromUrl()||null;
+  bambuOpenTool(id);
+  document.title=id?bambuToolTitle(id):BAMBU_HOME_TITLE;
+});
+
 /* ---------- init ---------- */
 lang=detectLang();
 renderHome();
+var bambuInitTool=bambuToolFromUrl(); if(bambuInitTool)openTool(bambuInitTool);
 </script>
 </body>
 </html>
